@@ -14,6 +14,21 @@ public class PlayerController : MonoBehaviour
     private Animator animator;
     private bool isFacingRight = true;
 
+    public int maxHealth = 5;
+    private int currentHealth;
+
+    public Transform attackPoint;
+    public float attackRange = 0.5f;
+    public LayerMask enemyLayers;
+    public int attackDamage = 1;
+    public float attackRate = 2f; // số lần tấn công mỗi giây
+    private float nextAttackTime = 0f;
+
+    void Awake()
+    {
+        currentHealth = maxHealth;
+    }
+
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
@@ -29,7 +44,7 @@ public class PlayerController : MonoBehaviour
         isGrounded = Physics2D.OverlapCircle(groundCheck.position, groundCheckRadius, groundLayer);
 
         // Nhảy
-        if (Input.GetKeyDown(KeyCode.Space) && isGrounded)
+        if (Input.GetKeyDown(KeyCode.W) && isGrounded)
         {
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
         }
@@ -46,6 +61,15 @@ public class PlayerController : MonoBehaviour
             animator.SetFloat("speed", Mathf.Abs(moveInput));
             animator.SetBool("isJumping", !isGrounded);
         }
+
+        if (Time.time >= nextAttackTime)
+        {
+            if (Input.GetKeyDown(KeyCode.Space))
+            {
+                Attack();
+                nextAttackTime = Time.time + 1f / attackRate;
+            }
+        }
     }
 
     void FixedUpdate()
@@ -60,5 +84,49 @@ public class PlayerController : MonoBehaviour
         Vector3 scaler = transform.localScale;
         scaler.x *= -1;
         transform.localScale = scaler;
+    }
+
+    public void TakeDamage(int damage)
+    {
+        currentHealth -= damage;
+        Debug.Log("Player bị tấn công! Máu còn: " + currentHealth);
+
+        // TODO: Thêm hiệu ứng bị trúng đòn, animation, âm thanh, bất tử tạm thời, v.v.
+
+        if (currentHealth <= 0)
+        {
+            Die();
+        }
+    }
+
+    void Die()
+    {
+        // TODO: Thêm hiệu ứng chết, animation, load lại màn chơi, v.v.
+        Debug.Log("Player đã chết!");
+        // Destroy(gameObject); // hoặc xử lý game over
+    }
+
+    void Attack()
+    {
+        // Kích hoạt animation tấn công
+        animator.SetTrigger("Attack");
+
+        // Phát hiện enemy trong vùng tấn công
+        Collider2D[] hitEnemies = Physics2D.OverlapCircleAll(attackPoint.position, attackRange, enemyLayers);
+
+        foreach (Collider2D enemy in hitEnemies)
+        {
+            // Gây sát thương cho enemy
+            enemy.GetComponent<Enemy>().TakeDamage(attackDamage);
+        }
+    }
+
+    // Vẽ vùng tấn công trong Scene view
+    void OnDrawGizmosSelected()
+    {
+        if (attackPoint == null)
+            return;
+        Gizmos.color = Color.red;
+        Gizmos.DrawWireSphere(attackPoint.position, attackRange);
     }
 }
