@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement; // Thêm dòng này
 
 public class PlayerController : MonoBehaviour
 {
@@ -24,6 +25,19 @@ public class PlayerController : MonoBehaviour
     public float attackRate = 2f; // số lần tấn công mỗi giây
     private float nextAttackTime = 0f;
 
+    private bool isDead = false; // Thêm biến này
+
+    // Thêm biến tham chiếu collider ở đầu class
+    private BoxCollider2D boxCollider;
+
+    public float knockbackForce = 5f; // Lực đẩy lùi khi bị tấn công
+
+    private bool isKnockback = false;
+    private float knockbackTimer = 0f;
+    private float knockbackDuration = 0.2f;
+
+    public static event System.Action OnPlayerDied;
+
     void Awake()
     {
         currentHealth = maxHealth;
@@ -33,10 +47,21 @@ public class PlayerController : MonoBehaviour
     {
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
+        boxCollider = GetComponent<BoxCollider2D>();
     }
 
     void Update()
     {
+        // Nếu đang knockback thì không xử lý input
+        if (isKnockback)
+        {
+            knockbackTimer -= Time.deltaTime;
+            if (knockbackTimer <= 0f)
+            {
+                isKnockback = false;
+            }
+            return;
+        }
         // Lấy input di chuyển ngang
         moveInput = Input.GetAxisRaw("Horizontal");
 
@@ -74,6 +99,9 @@ public class PlayerController : MonoBehaviour
 
     void FixedUpdate()
     {
+        // Nếu đang knockback thì không điều khiển di chuyển
+        if (isKnockback) return;
+
         // Di chuyển trái/phải
         rb.linearVelocity = new Vector2(moveInput * moveSpeed, rb.linearVelocity.y);
     }
@@ -86,10 +114,19 @@ public class PlayerController : MonoBehaviour
         transform.localScale = scaler;
     }
 
-    public void TakeDamage(int damage)
+    public void TakeDamage(int damage, Vector2 knockbackDirection)
     {
+        if (isDead) return;
         currentHealth -= damage;
-        Debug.Log("Player bị tấn công! Máu còn: " + currentHealth);
+        
+        // Gọi animation hit
+        if (animator != null)
+            animator.SetTrigger("Hit");
+
+        // Knockback
+        rb.AddForce(knockbackDirection * knockbackForce, ForceMode2D.Impulse);
+        isKnockback = true;
+        knockbackTimer = knockbackDuration;
 
         // TODO: Thêm hiệu ứng bị trúng đòn, animation, âm thanh, bất tử tạm thời, v.v.
 
@@ -99,11 +136,40 @@ public class PlayerController : MonoBehaviour
         }
     }
 
+    
+    public void TakeDamage(int damage)
+    {
+        TakeDamage(damage, Vector2.zero);
+    }
+
     void Die()
     {
-        // TODO: Thêm hiệu ứng chết, animation, load lại màn chơi, v.v.
-        Debug.Log("Player đã chết!");
-        // Destroy(gameObject); // hoặc xử lý game over
+        if (isDead) return;
+        isDead = true;
+
+        // Kích hoạt animation chết
+        if (animator != null)
+            animator.SetTrigger("Die");
+
+        // Vô hiệu hóa điều khiển
+        this.enabled = false;
+
+      
+       
+
+        // Dừng mọi chuyển động
+        rb.linearVelocity = Vector2.zero;
+       
+        // Broadcast sự kiện dừng enemy
+        OnPlayerDied?.Invoke();
+
+        // Chờ animation chết xong rồi chuyển scene GameOver
+        Invoke("ShowGameOver", 1.5f);
+    }
+
+    void ReloadScene()
+    {
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 
     void Attack()
@@ -128,5 +194,10 @@ public class PlayerController : MonoBehaviour
             return;
         Gizmos.color = Color.red;
         Gizmos.DrawWireSphere(attackPoint.position, attackRange);
+    }
+
+    void ShowGameOver()
+    {
+        SceneManager.LoadScene("GameOver");
     }
 }
