@@ -26,6 +26,7 @@ public class PlayerController : MonoBehaviour
     public int attackDamage = 1;
     public float attackRate = 2f; // số lần tấn công mỗi giây
     private float nextAttackTime = 0f;
+    public int attack2Damage = 2; // Sát thương cho đòn tấn công kiểu 2
 
     private bool isDead = false; // Thêm biến này
 
@@ -106,6 +107,11 @@ public class PlayerController : MonoBehaviour
             if (Input.GetKeyDown(KeyCode.Space))
             {
                 Attack();
+                nextAttackTime = Time.time + 1f / attackRate;
+            }
+            else if (Input.GetKeyDown(KeyCode.J))
+            {
+                Attack2();
                 nextAttackTime = Time.time + 1f / attackRate;
             }
         }
@@ -204,6 +210,21 @@ public class PlayerController : MonoBehaviour
         {
             // Gây sát thương cho enemy
             enemy.GetComponent<Enemy>().TakeDamage(attackDamage);
+        }
+    }
+
+    void Attack2()
+    {
+        // Kích hoạt animation tấn công kiểu 2
+        animator.SetTrigger("Attack2");
+
+        // Phát hiện enemy trong vùng tấn công
+        Collider2D[] hitEnemies = Physics2D.OverlapCircleAll(attackPoint.position, attackRange, enemyLayers);
+
+        foreach (Collider2D enemy in hitEnemies)
+        {
+            // Gây sát thương cho enemy với đòn tấn công 2
+            enemy.GetComponent<Enemy>().TakeDamage(attack2Damage);
         }
     }
 
