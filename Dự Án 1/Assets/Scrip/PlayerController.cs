@@ -40,6 +40,9 @@ public class PlayerController : MonoBehaviour
 
     public static event System.Action OnPlayerDied;
 
+    public float runSpeed = 8f; // tốc độ khi chạy
+    private bool isRunning = false;
+
     void Awake()
     {
         currentHealth = maxHealth;
@@ -72,6 +75,9 @@ public class PlayerController : MonoBehaviour
         // Lấy input di chuyển ngang
         moveInput = Input.GetAxisRaw("Horizontal");
 
+        // Kiểm tra phím Shift để chạy
+        isRunning = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+
         // Kiểm tra có đang đứng trên mặt đất không
         isGrounded = Physics2D.OverlapCircle(groundCheck.position, groundCheckRadius, groundLayer);
 
@@ -92,6 +98,7 @@ public class PlayerController : MonoBehaviour
         {
             animator.SetFloat("speed", Mathf.Abs(moveInput));
             animator.SetBool("isJumping", !isGrounded);
+            animator.SetBool("isRunning", isRunning && moveInput != 0); // Thêm dòng này
         }
 
         if (Time.time >= nextAttackTime)
@@ -110,7 +117,8 @@ public class PlayerController : MonoBehaviour
         if (isKnockback) return;
 
         // Di chuyển trái/phải
-        rb.linearVelocity = new Vector2(moveInput * moveSpeed, rb.linearVelocity.y);
+        float speed = isRunning ? runSpeed : moveSpeed;
+        rb.linearVelocity = new Vector2(moveInput * speed, rb.linearVelocity.y);
     }
 
     void Flip()
