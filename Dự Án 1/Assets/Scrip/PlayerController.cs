@@ -18,6 +18,8 @@ public class PlayerController : MonoBehaviour
     public int maxHealth = 5;
     private int currentHealth;
 
+    public HealthBar healthBar; // Thêm biến này để tham chiếu đến HealthBar
+
     public Transform attackPoint;
     public float attackRange = 0.5f;
     public LayerMask enemyLayers;
@@ -41,6 +43,11 @@ public class PlayerController : MonoBehaviour
     void Awake()
     {
         currentHealth = maxHealth;
+        if (healthBar != null)
+        {
+            healthBar.maxHealth = maxHealth;
+            healthBar.currentHealth = currentHealth;
+        }
     }
 
     void Start()
@@ -129,6 +136,11 @@ public class PlayerController : MonoBehaviour
         knockbackTimer = knockbackDuration;
 
         // TODO: Thêm hiệu ứng bị trúng đòn, animation, âm thanh, bất tử tạm thời, v.v.
+
+        if (healthBar != null)
+        {
+            healthBar.currentHealth = currentHealth;
+        }
 
         if (currentHealth <= 0)
         {
