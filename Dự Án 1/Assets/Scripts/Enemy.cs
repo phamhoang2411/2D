@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using UnityEngine.UI;
 
 public class Enemy : MonoBehaviour
 {
@@ -10,6 +11,7 @@ public class Enemy : MonoBehaviour
 
     [Header("Máu")]
     public int maxHealth = 3;
+    public Slider healthSlider;
 
     [Header("Tham chiếu")]
     public Transform slashSpawnPoint;
@@ -27,7 +29,7 @@ public class Enemy : MonoBehaviour
 
     void Start()
     {
-        currentHealth = maxHealth;
+        currentHealth = maxHealth;   
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
         stats = GetComponent<EnemyStats>();
@@ -35,10 +37,19 @@ public class Enemy : MonoBehaviour
         GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
         if (playerObj != null)
             player = playerObj.transform;
+
+        //THÊM: Gán giá trị ban đầu cho thanh máu
+        if (healthSlider != null)
+        {
+            healthSlider.minValue = 0;
+            healthSlider.maxValue = maxHealth;
+            healthSlider.value = currentHealth;
+        }
     }
 
     void Update()
     {
+
         if (isDead || player == null)
         {
             rb.linearVelocity = Vector2.zero;
@@ -108,10 +119,21 @@ public class Enemy : MonoBehaviour
         if (isDead) return;
 
         currentHealth -= damage;
+
+        UpdateHealthBar();
+
         animator.SetBool("Hit", true); // Set true, kết thúc bằng animation event gọi EndHit()
 
         if (currentHealth <= 0)
             Die();
+    }
+
+    void UpdateHealthBar()
+    {
+        if (healthSlider != null)
+        {
+            healthSlider.value = currentHealth;
+        }
     }
 
     public void EndHit() // Gọi từ animation event cuối Hit
@@ -124,7 +146,16 @@ public class Enemy : MonoBehaviour
         isDead = true;
         rb.linearVelocity = Vector2.zero;
         animator.SetTrigger("Die");
+
+        //THÊM: huỷ thanh máu nếu cần
+        if (healthSlider != null)
+        {
+            Destroy(healthSlider.gameObject.transform.parent.gameObject); // xoá Canvas chứa Slider
+        }
+
         Destroy(gameObject, 1f);
+
+        
     }
 
     void SetIdle()
@@ -139,4 +170,7 @@ public class Enemy : MonoBehaviour
         scale.x *= -1;
         transform.localScale = scale;
     }
+
+
+
 }
