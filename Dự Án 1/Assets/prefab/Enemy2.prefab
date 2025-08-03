@@ -240,6 +240,8 @@ MonoBehaviour:
   healthSlider: {fileID: 4309744907899781189}
   slashSpawnPoint: {fileID: 7205766794539926436}
   slashPrefab: {fileID: 4836475654324926269, guid: 44a743d84b8100e48b962f1a523ed2a0, type: 3}
+  ItemHealth: {fileID: 7176809787751860280, guid: 84890484bdedc7a46be5aa5c7ce080b2, type: 3}
+  canDoubleAttack: 0
 --- !u!114 &6782332330994760800
 MonoBehaviour:
   m_ObjectHideFlags: 0
