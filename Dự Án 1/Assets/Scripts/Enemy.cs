@@ -1,5 +1,6 @@
 ﻿using UnityEngine;
 using UnityEngine.UI;
+using System.Collections;
 
 public class Enemy : MonoBehaviour
 {
@@ -27,6 +28,12 @@ public class Enemy : MonoBehaviour
     private bool isFacingRight = true;
     private EnemyStats stats;
 
+    //hồi máu
+    private bool isRegenerating = false;
+    private Coroutine regenCoroutine;
+
+    public bool canDoubleAttack = false; // Tick trong prefab boss
+    private bool isDoubleAttackMode = false; // Tự động bật khi máu < 50%
     void Start()
     {
         currentHealth = maxHealth;   
@@ -49,6 +56,8 @@ public class Enemy : MonoBehaviour
 
     void Update()
     {
+        bool isInDoubleAttackMode = canDoubleAttack && currentHealth <= maxHealth / 2;
+
 
         if (isDead || player == null)
         {
@@ -94,12 +103,28 @@ public class Enemy : MonoBehaviour
 
     void Attack()
     {
-        animator.SetBool("Attack", true); // Set true, kết thúc bằng Animation Event gọi EndAttack()
+        if (canDoubleAttack && isDoubleAttackMode)
+        {
+            // Đánh 2 đòn, KHÔNG gọi attack thường nữa
+            animator.SetBool("AttackDouble", true); // animation này có 2 event gọi DealDamageToPlayer()
+        }
+        else
+        {
+            // Đánh thường
+            animator.SetBool("Attack", true); // kết thúc bằng Event gọi EndAttack()
+        }
     }
 
     public void EndAttack() // Gọi từ animation event cuối Attack
     {
         animator.SetBool("Attack", false);
+
+        // Chỉ gọi nếu đúng điều kiện double attack
+        if (canDoubleAttack && currentHealth <= maxHealth / 2)
+        {
+            animator.SetBool("AttackDouble",false);
+            // hoặc SetBool nếu bạn đang dùng Bool (và đã tạo sẵn parameter đó)
+        }
     }
 
     public void DealDamageToPlayer() // Gọi từ animation event
@@ -108,11 +133,15 @@ public class Enemy : MonoBehaviour
 
         if (slashPrefab != null && slashSpawnPoint != null)
         {
+            Attack();
             Vector2 dir = (player.position - transform.position).normalized;
             GameObject slash = Instantiate(slashPrefab, slashSpawnPoint.position, Quaternion.identity);
             slash.GetComponent<EnemyHitbox>().Init(stats.attackDamage, dir);
         }
     }
+
+
+
 
     public void TakeDamage(int damage)
     {
@@ -122,7 +151,10 @@ public class Enemy : MonoBehaviour
 
         UpdateHealthBar();
 
-        animator.SetBool("Hit", true); // Set true, kết thúc bằng animation event gọi EndHit()
+        if (canDoubleAttack && !isDoubleAttackMode && currentHealth <= maxHealth / 2)
+        {
+            isDoubleAttackMode = true; // Bật chế độ double attack
+        }
 
         if (currentHealth <= 0)
             Die();
@@ -136,10 +168,7 @@ public class Enemy : MonoBehaviour
         }
     }
 
-    public void EndHit() // Gọi từ animation event cuối Hit
-    {
-        animator.SetBool("Hit", false);
-    }
+
 
     void Die()
     {
@@ -172,5 +201,29 @@ public class Enemy : MonoBehaviour
     }
 
 
+    //Hồi máu
+    public void StartRegenerateHealth()
+    {
+        if (currentHealth >= maxHealth || isDead) return;
+
+        if (!isRegenerating)
+        {
+            regenCoroutine = StartCoroutine(RegenerateHealthCoroutine());
+        }
+    }
+
+    private IEnumerator RegenerateHealthCoroutine()
+    {
+        isRegenerating = true;
+
+        while (currentHealth < maxHealth && !isDead)
+        {
+            currentHealth += 2;
+            UpdateHealthBar();
+            yield return new WaitForSeconds(1f);
+        }
+
+        isRegenerating = false;
+    }
 
 }

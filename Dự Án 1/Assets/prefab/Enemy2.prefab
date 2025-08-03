@@ -341,9 +341,29 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3737565042661601546, guid: 963c9f6eaf270a54aa35a3db7d30b5e2, type: 3}
+      propertyPath: m_Layer
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4499143582488598245, guid: 963c9f6eaf270a54aa35a3db7d30b5e2, type: 3}
+      propertyPath: m_Layer
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5116662256107475699, guid: 963c9f6eaf270a54aa35a3db7d30b5e2, type: 3}
+      propertyPath: m_Layer
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6541489988536071270, guid: 963c9f6eaf270a54aa35a3db7d30b5e2, type: 3}
+      propertyPath: m_Layer
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6706221256073742362, guid: 963c9f6eaf270a54aa35a3db7d30b5e2, type: 3}
       propertyPath: m_Name
       value: Canvas_Health
+      objectReference: {fileID: 0}
+    - target: {fileID: 6706221256073742362, guid: 963c9f6eaf270a54aa35a3db7d30b5e2, type: 3}
+      propertyPath: m_Layer
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7611558973503038349, guid: 963c9f6eaf270a54aa35a3db7d30b5e2, type: 3}
       propertyPath: m_AnchorMax.x
