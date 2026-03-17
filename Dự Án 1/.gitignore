@@ -1,0 +1,27 @@
+# --- Unity rác ---
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Mm]emoryCaptures/
+AssetStoreTools*/
+
+# --- Visual Studio rác (Cực kỳ quan trọng) ---
+.vs/
+*.csproj
+*.sln
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svclog
+*.opened
+bin/
+obj/
+
+# --- OS rác ---
+.DS_Store
+Thumbs.db

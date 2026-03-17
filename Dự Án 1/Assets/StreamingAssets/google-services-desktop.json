@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "931398282033",
+    "firebase_url": "https://duan1-9b265-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "duan1-9b265",
+    "storage_bucket": "duan1-9b265.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:931398282033:android:0f3495247870046d181e10",
+        "android_client_info": {
+          "package_name": "com.phamhuyhoang.game2d"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC3Y4sVouCw5gyo7yI5VlyJnO5NC65t3YU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
